@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aventure avec Minou : Le Verbe AVOIR</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink: #FFD1DC; --blue: #B5E2FA; --mint: #B2F2BB; 
+            --cream: #FFF8F0; --purple: #D4B5E6; --gold: #FFD700; --text: #4A4A4A;
+        }
+        body {
+            margin: 0; padding: 0; font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, var(--cream) 0%, var(--blue) 50%, var(--pink) 100%);
+            height: 100vh; color: var(--text); overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+        }
+        #app-container {
+            width: 95%; max-width: 1100px; height: 92vh;
+            background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(10px);
+            border-radius: 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            display: flex; flex-direction: column; position: relative; overflow: hidden;
+        }
+        .main-layout { display: flex; flex: 1; height: 100%; padding: 20px; gap: 20px; }
+        
+        /* Левая панель (Задания) */
+        .game-panel {
+            flex: 1.3; display: flex; flex-direction: column;
+            background: rgba(255, 255, 255, 0.85); border-radius: 30px;
+            padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); z-index: 10;
+        }
+        /* Правая панель (Котик) */
+        .cat-panel {
+            flex: 0.7; display: flex; justify-content: center; align-items: center;
+        }
+        #cat-wrapper { width: 100%; max-width: 500px; transition: filter 0.4s ease; }
+        video { width: 100%; height: auto; border-radius: 30px; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.1)); }
+        
+        /* Скины */
+        .skin-green { filter: hue-rotate(90deg) saturate(1.5) brightness(1.1); }
+        .skin-yellow { filter: sepia(0.8) hue-rotate(10deg) saturate(2); }
+        .skin-orange { filter: sepia(0.6) hue-rotate(-20deg) saturate(1.8); }
+
+        /* UI Элементы */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .coin-display { background: white; padding: 8px 15px; border-radius: 20px; color: #d4a017; font-weight: bold; font-size: 1.2rem; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        
+        .screen { display: none; flex-direction: column; height: 100%; }
+        .screen.active { display: flex; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        #task-area { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; overflow-y: auto; }
+        h1, h2 { color: var(--purple); margin: 0 0 15px 0; }
+        
+        input[type="text"] {
+            padding: 15px; border-radius: 20px; border: 2px solid var(--blue);
+            font-size: 1.2rem; outline: none; width: 80%; margin-bottom: 20px;
+            font-family: 'Fredoka', sans-serif; text-align: center; background: white;
+        }
+        .btn {
+            background: var(--pink); border: none; padding: 12px 30px;
+            font-size: 1.2rem; border-radius: 50px; color: white; cursor: pointer;
+            margin: 8px; transition: transform 0.1s; font-family: 'Fredoka', sans-serif;
+            box-shadow: 0 4px 10px rgba(255, 192, 203, 0.5);
+        }
+        .btn:hover { transform: scale(1.05); background: var(--purple); }
+        .btn-secondary { background: #aaa; font-size: 1rem; padding: 8px 20px; }
+        .btn-shop { background: var(--gold); color: #5d4037; }
+
+        /* Элементы заданий */
+        .bubble {
+            width: 70px; height: 70px; border-radius: 50%; 
+            background: radial-gradient(circle at 30% 30%, #fff, var(--blue));
+            display: inline-flex; align-items: center; justify-content: center; margin: 10px;
+            font-size: 1.5rem; color: white; cursor: pointer; animation: float 3s infinite ease-in-out;
+            box-shadow: 0 5px 15px rgba(181, 226, 250, 0.6);
+        }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        
+        .option-card {
+            background: white; padding: 15px; margin: 8px; border-radius: 15px; cursor: pointer;
+            border: 2px solid transparent; transition: 0.2s; width: 90%; max-width: 400px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); font-size: 1.1rem;
+        }
+        .option-card:hover { border-color: var(--blue); transform: scale(1.02); }
+        
+        .train-car { background: var(--purple); color: white; padding: 10px 15px; margin: 5px; border-radius: 10px; cursor: pointer; display: inline-block; user-select: none;}
+
+        /* Магазин */
+        .shop-grid { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .shop-item {
+            background: white; padding: 15px; border-radius: 20px; width: 120px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); cursor: pointer; border: 3px solid transparent; text-align: center;
+        }
+        .shop-item.owned { border-color: var(--mint); }
+        .shop-item.locked { opacity: 0.6; filter: grayscale(1); }
+        .mini-cat { width: 60px; height: 60px; border-radius: 50%; background: #eee; margin: 0 auto 10px; position: relative; }
+        .mini-cat::after { content: '🐱'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 30px; }
+        .mini-cat.green::after { filter: hue-rotate(90deg) saturate(1.5); }
+        .mini-cat.yellow::after { filter: sepia(0.8) hue-rotate(10deg) saturate(2); }
+        .mini-cat.orange::after { filter: sepia(0.6) hue-rotate(-20deg) saturate(1.8); }
+
+        @media (max-width: 800px) {
+            .main-layout { flex-direction: column-reverse; }
+            .cat-panel { flex: 0.4; } .game-panel { flex: 1; }
+            #cat-wrapper { max-width: 200px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <div class="main-layout">
+        <!-- ЛЕВАЯ ЧАСТЬ: ИГРА -->
+        <div class="game-panel">
+            <div id="top-ui" style="display:none;">
+                <div class="top-bar">
+                    <div id="progress-text">Exercice 1/35</div>
+                    <div class="coin-display"><span>🪙</span> <span id="coin-count">0</span></div>
+                </div>
+            </div>
+
+            <div id="screen-login" class="screen active" style="justify-content: center;">
+                <h1>Bienvenue ! 🐱</h1>
+                <p style="font-size: 1.2rem;">Comment t'appelles-tu ?</p>
+                <input type="text" id="username" placeholder="Ton prénom..." autocomplete="off">
+                <button class="btn" onclick="startGame()">Commencer ▶️</button>
+            </div>
+
+            <div id="screen-game" class="screen">
+                <div id="task-area">
+                    <h2 id="exercise-title">Titre</h2>
+                    <div id="task-content"></div>
+                </div>
+                <div style="margin-top: auto; text-align: center;">
+                    <button class="btn btn-secondary" onclick="skipTask()">Passer ➡️</button>
+                    <button class="btn btn-shop" onclick="openShop()">🛒 Boutique</button>
+                </div>
+            </div>
+
+            <div id="screen-shop" class="screen" style="justify-content: center;">
+                <h1>La Boutique 🛍️</h1>
+                <p>Tes pièces : <span id="shop-coins">0</span> 🪙</p>
+                <div class="shop-grid">
+                    <div class="shop-item owned" onclick="equipSkin('default')"><div class="mini-cat"></div><h3>Original</h3></div>
+                    <div class="shop-item locked" id="item-green" onclick="buyOrEquip('green', 50)"><div class="mini-cat green"></div><h3>Vert</h3><small>50 🪙</small></div>
+                    <div class="shop-item locked" id="item-yellow" onclick="buyOrEquip('yellow', 100)"><div class="mini-cat yellow"></div><h3>Jaune</h3><small>100 🪙</small></div>
+                    <div class="shop-item locked" id="item-orange" onclick="buyOrEquip('orange', 150)"><div class="mini-cat orange"></div><h3>Roux</h3><small>150 🪙</small></div>
+                </div>
+                <button class="btn" onclick="closeShop()">Retour au jeu</button>
+            </div>
+
+            <div id="screen-end" class="screen" style="justify-content: center;">
+                <h1>Félicitations <span id="end-name"></span> ! 🎉</h1>
+                <p>Tu as terminé tous les exercices.</p>
+                <p>Score : <span id="final-score"></span> / 35</p>
+                <p>Pièces : <span id="final-coins"></span> 🪙</p>
+                <br>
+                <button class="btn" onclick="sendReport()">📧 Envoyer à Natacha</button>
+                <br><br>
+                <button class="btn btn-secondary" onclick="location.reload()">Recommencer</button>
+            </div>
+        </div>
+
+        <!-- ПРАВАЯ ЧАСТЬ: КОТИК -->
+        <div class="cat-panel">
+            <div id="cat-wrapper">
+                <video id="cat-video" playsinline></video>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const EMAIL_TEACHER = "nata.ilina.0100@list.ru"; 
+    
+    let state = {
+        name: "", coins: 0, taskIndex: 0, score: 0,
+        inventory: ['default'], currentSkin: 'default'
+    };
+
+    // === БАЗА ДАННЫХ: 7 ТИПОВ × 5 ФРАЗ ===
+    const exercises = [
+        // ТИП 1: Relie le pronom (Present)
+        { type: 'match', title: "Relie le pronom (Présent)", data: [
+            {q:"Je",a:"ai"}, {q:"Tu",a:"as"}, {q:"Il/Elle",a:"a"}, {q:"Nous",a:"avons"}, {q:"Vous",a:"avez"}
+        ]},
+        // ТИП 2: Éclate la bulle (Present)
+        { type: 'bubble', title: "Choisis la bonne bulle", questions: [
+            {t:"J'___ un chien.", opts:["ai","as","a"], c:"ai"},
+            {t:"Tu ___ faim.", opts:["as","a","ont"], c:"as"},
+            {t:"Elle ___ soif.", opts:["ai","a","avez"], c:"a"},
+            {t:"Nous ___ peur.", opts:["avons","avez","ont"], c:"avons"},
+            {t:"Ils ___ froid.", opts:["avez","ont","as"], c:"ont"}
+        ]},
+        // ТИП 3: Train du passé (Passé Composé)
+        { type: 'train', title: "Construis la phrase (Passé)", tasks: [
+            {w:["Hier","j'","ai","eu","faim"], c:"Hier j' ai eu faim"},
+            {w:["Tu","as","eu","peur","hier"], c:"Tu as eu peur hier"},
+            {w:["Elle","a","eu","soif"], c:"Elle a eu soif"},
+            {w:["Nous","avons","eu","chaud"], c:"Nous avons eu chaud"},
+            {w:["Ils","ont","eu","froid"], c:"Ils ont eu froid"}
+        ]},
+        // ТИП 4: Tireur d'élite (Passé Composé Choice)
+        { type: 'choice', title: "Le tireur d'élite", questions: [
+            {t:"J'___ un cadeau.", opts:["ai eu","as eu","a eu"], c:"ai eu"},
+            {t:"Tu ___ de la chance.", opts:["as eu","a eu","ont eu"], c:"as eu"},
+            {t:"Il ___ mal.", opts:["a eu","as eu","avez eu"], c:"a eu"},
+            {t:"Vous ___ raison.", opts:["avez eu","avons eu","ont eu"], c:"avez eu"},
+            {t:"Elles ___ tort.", opts:["ont eu","avez eu","avons eu"], c:"ont eu"}
+        ]},
+        // ТИП 5: Associe l'image (Expressions)
+        { type: 'assoc', title: "Associe l'émotion", pairsList: [
+            [{e:"😴",t:"Sommeil"},{e:"🍽️",t:"Faim"},{e:"💧",t:"Soif"},{e:"😨",t:"Peur"},{e:"🥵",t:"Chaud"}],
+            [{e:"🥶",t:"Froid"},{e:"😊",t:"Joie"},{e:"😢",t:"Tristesse"},{e:"😡",t:"Colère"},{e:"🤢",t:"Mal"}]
+        ]},
+        // ТИП 6: Situation (Context)
+        { type: 'situation', title: "Que ressent-il ?", questions: [
+            {t:"Paul bâille. Il a...", opts:["faim","sommeil","soif"], c:"sommeil"},
+            {t:"Marie tremble. Elle a...", opts:["peur","froid","chaud"], c:"peur"},
+            {t:"Tom boit de l'eau. Il a...", opts:["faim","soif","peur"], c:"soif"},
+            {t:"C'est midi ! J'ai...", opts:["sommeil","faim","peur"], c:"faim"},
+            {t:"Il neige dehors. Nous avons...", opts:["chaud","froid","soif"], c:"froid"}
+        ]},
+        // ТИП 7: Négation
+        { type: 'negation', title: "La négation", questions: [
+            {t:"J'ai un chat -> Je n'ai pas...", opts:["un chat","de chat","le chat"], c:"de chat"},
+            {t:"Tu as une pomme -> Tu n'as pas...", opts:["une pomme","de pomme","la pomme"], c:"de pomme"},
+            {t:"Il a des amis -> Il n'a pas...", opts:["des amis","d'amis","les amis"], c:"d'amis"},
+            {t:"Nous avons un livre -> Nous n'avons pas...", opts:["un livre","de livre","le livre"], c:"de livre"},
+            {t:"Vous avez une voiture -> Vous n'avez pas...", opts:["une voiture","de voiture","la voiture"], c:"de voiture"}
+        ]}
+    ];
+
+    // Преобразуем структуру в плоский массив из 35 задач
+    let flatTasks = [];
+    
+    function initFlatTasks() {
+        flatTasks = [];
+        // Тип 1: Match (1 задача с 5 парами)
+        flatTasks.push({type: 'match', title: exercises[0].title, data: exercises[0].data});
+        
+        // Типы 2, 4, 6, 7: По 5 отдельных вопросов
+        ['bubble', 'choice', 'situation', 'negation'].forEach(typeKey => {
+            const ex = exercises.find(e => e.type === typeKey);
+            ex.questions.forEach(q => flatTasks.push({...q, type: typeKey, title: ex.title}));
+        });
+        
+        // Тип 3: Train (5 предложений)
+        exercises[2].tasks.forEach(t => flatTasks.push({type: 'train', title: exercises[2].title, w: t.w, c: t.c}));
+        
+        // Тип 5: Assoc (превращаем в 5 одиночных заданий)
+        const allPairs = exercises[4].pairsList.flat();
+        for(let i=0; i<5; i++) {
+             flatTasks.push({type: 'assoc_single', title: exercises[4].title, target: allPairs[i], distractors: allPairs.filter((_,idx)=>idx!==i).slice(0,2)});
+        }
+    }
+
+    // === ВИДЕО ===
+    function playVideo(filename) {
+        const v = document.getElementById('cat-video');
+        if (v.src.includes(filename)) v.currentTime = 0;
+        else v.src = filename;
+        v.load();
+        v.play().catch(() => {});
+    }
+
+    function applySkin() {
+        const w = document.getElementById('cat-wrapper');
+        w.className = state.currentSkin !== 'default' ? `skin-${state.currentSkin}` : '';
+    }
+
+    // === ЛОГИКА ===
+    function startGame() {
+        const name = document.getElementById('username').value.trim();
+        if (!name) return alert("Dis-moi ton prénom !");
+        state.name = name;
+        initFlatTasks(); 
+        
+        document.getElementById('screen-login').classList.remove('active');
+        document.getElementById('screen-game').classList.add('active');
+        document.getElementById('top-ui').style.display = 'block';
+        
+        playVideo('bonjour.mp4');
+        renderTask();
+    }
+
+    function updateUI() {
+        document.getElementById('coin-count').innerText = state.coins;
+        document.getElementById('shop-coins').innerText = state.coins;
+        document.getElementById('progress-text').innerText = `Exercice ${state.taskIndex + 1}/${flatTasks.length}`;
+        applySkin();
+    }
+
+    function renderTask() {
+        if (state.taskIndex >= flatTasks.length) { finishGame(); return; }
+        
+        const t = flatTasks[state.taskIndex];
+        document.getElementById('exercise-title').innerText = t.title;
+        const area = document.getElementById('task-content');
+        area.innerHTML = '';
+        updateUI();
+
+        if (t.type === 'match') renderMatch(t.data, area);
+        else if (t.type === 'bubble') renderBubble(t, area);
+        else if (t.type === 'train') renderTrain(t, area);
+        else if (t.type === 'choice' || t.type === 'situation' || t.type === 'negation') renderChoice(t, area);
+        else if (t.type === 'assoc_single') renderAssocSingle(t, area);
+    }
+
+    // МГНОВЕННЫЙ ПЕРЕХОД
+    function handleSuccess() {
+        playVideo('super.mp4');
+        state.coins += 5; 
+        state.score++;
+        updateUI();
+        setTimeout(() => {
+            state.taskIndex++;
+            renderTask();
+        }, 400); 
+    }
+
+    function handleError() {
+        playVideo('oups.mp4');
+    }
+
+    function skipTask() {
+        state.taskIndex++;
+        renderTask();
+    }
+
+    // --- РЕНДЕРЫ ---
+    function renderMatch(data, container) {
+        const row = document.createElement('div'); row.style.cssText='display:flex;flex-direction:column;gap:10px;';
+        let answers = data.map(d => d.a).sort(() => Math.random() - 0.5);
+        data.forEach(item => {
+            const r = document.createElement('div'); r.style.cssText='display:flex;align-items:center;justify-content:center;gap:10px;';
+            r.innerHTML = `<b>${item.q}</b> ➜ <div class="dz" style="border:2px dashed #aaa;padding:5px 15px;border-radius:10px;min-width:60px;" data-a="${item.a}">?</div>`;
+            row.appendChild(r);
+        });
+        const ansDiv = document.createElement('div'); ansDiv.style.marginTop='20px';
+        answers.forEach(a => {
+            const b = document.createElement('button'); b.className='btn'; b.style.fontSize='1rem'; b.style.padding='8px 15px'; b.innerText=a;
+            b.onclick = () => checkMatch(b, a);
+            ansDiv.appendChild(b);
+        });
+        container.append(row, ansDiv);
+    }
+    function checkMatch(btn, val) {
+        const dzs = document.querySelectorAll('.dz');
+        let ok = false;
+        dzs.forEach(z => { if(z.dataset.a===val && z.innerText==="?" && !ok){z.innerText=val;z.style.background='var(--mint)';z.style.color='white';z.style.borderStyle='solid';btn.style.visibility='hidden';ok=true;} });
+        if(!ok) handleError();
+        else if([...dzs].every(z=>z.innerText!=="?")) handleSuccess();
+    }
+
+    function renderBubble(q, c) {
+        c.innerHTML=`<h3 style="font-size:1.5rem;margin-bottom:20px">${q.t}</h3>`;
+        const bd=document.createElement('div');
+        q.opts.forEach(o=>{
+            const b=document.createElement('div'); b.className='bubble'; b.innerText=o;
+            b.onclick=()=>o===q.c?handleSuccess():handleError();
+            bd.appendChild(b);
+        });
+        c.appendChild(bd);
+    }
+
+    function renderTrain(q, c) {
+        let cur=[];
+        const tr=document.createElement('div'); tr.style.cssText='min-height:50px;border-bottom:3px solid #ccc;padding:10px;font-size:1.2rem;font-weight:bold;margin-bottom:20px;';
+        const pl=document.createElement('div');
+        [...q.w].sort(()=>Math.random()-0.5).forEach(w=>{
+            const b=document.createElement('button'); b.className='train-car'; b.innerText=w;
+            b.onclick=()=>{cur.push(w);b.disabled=true;b.style.opacity=0.3;tr.innerText=cur.join(' ');if(cur.join(' ')===q.c)handleSuccess();};
+            pl.appendChild(b);
+        });
+        c.append(tr, pl);
+    }
+
+    function renderChoice(q, c) {
+        c.innerHTML=`<h3 style="font-size:1.5rem;margin-bottom:20px">${q.t}</h3>`;
+        q.opts.forEach(o=>{
+            const d=document.createElement('div'); d.className='option-card'; d.innerText=o;
+            d.onclick=()=>o===q.c?handleSuccess():handleError();
+            c.appendChild(d);
+        });
+    }
+
+    function renderAssocSingle(q, c) {
+        const items = [q.target, ...q.distractors].sort(()=>Math.random()-0.5);
+        c.innerHTML=`<div class="bubble" style="animation:none;width:80px;height:80px;font-size:2.5rem;margin-bottom:20px">${q.target.e}</div>`;
+        items.forEach(it=>{
+            const d=document.createElement('div'); d.className='option-card'; d.innerText=it.t;
+            d.onclick=()=>it.t===q.target.t?handleSuccess():handleError();
+            c.appendChild(d);
+        });
+    }
+
+    // === МАГАЗИН ===
+    function openShop(){document.getElementById('screen-game').classList.remove('active');document.getElementById('screen-shop').classList.add('active');updateUI();}
+    function closeShop(){document.getElementById('screen-shop').classList.remove('active');document.getElementById('screen-game').classList.add('active');}
+    function buyOrEquip(color, price) {
+        if(state.inventory.includes(color)){state.currentSkin=color;updateUI();}
+        else if(state.coins>=price){
+            state.coins-=price;state.inventory.push(color);state.currentSkin=color;
+            const it=document.getElementById(`item-${color}`);it.classList.remove('locked');it.classList.add('owned');it.querySelector('small').innerText="Possédé";updateUI();
+        } else alert("Pas assez de pièces ! 🪙");
+    }
+    function equipSkin(c){state.currentSkin=c;updateUI();}
+
+    // === ФИНАЛ ===
+    function finishGame() {
+        document.getElementById('screen-game').classList.remove('active');
+        document.getElementById('screen-end').classList.add('active');
+        document.getElementById('top-ui').style.display='none';
+        document.getElementById('end-name').innerText=state.name;
+        document.getElementById('final-score').innerText=state.score;
+        document.getElementById('final-coins').innerText=state.coins;
+        playVideo('super.mp4');
+    }
+
+    function sendReport() {
+        const subj = encodeURIComponent(`Résultat AVOIR - ${state.name}`);
+        const body = encodeURIComponent(`Bonjour Natacha,\n\n${state.name} a terminé les 35 exercices.\nScore: ${state.score}/35\nPièces: ${state.coins}\nSkin: ${state.currentSkin}\n\nMerci !`);
+        window.location.href = `mailto:${EMAIL_TEACHER}?subject=${subj}&body=${body}`;
+    }
+</script>
+</body>
+</html>
