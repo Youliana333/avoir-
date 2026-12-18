@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apprendre le verbe AVOIR avec Minou</title>
+    
+    <!-- Подключаем милый округлый шрифт Fredoka -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --pink-pastel: #FFD1DC;
+            --pink-deep: #FFC0CB;
+            --blue-sky: #B5E2FA;
+            --blue-deep: #A7C7E7;
+            --mint: #B2F2BB;
+            --mint-dark: #98D8C8;
+            --cream: #FFF8F0;
+            --purple-soft: #D4B5E6;
+            --text-color: #5D5D5D;
+            --shadow: 0 10px 25px rgba(167, 199, 231, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none; /* Чтобы текст не выделялся при кликах */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, var(--cream) 0%, var(--blue-sky) 50%, var(--pink-pastel) 100%);
+            min-height: 100vh;
+            color: var(--text-color);
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Декоративный фон (облачка) */
+        .bg-decoration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.6;
+            background-image: 
+                radial-gradient(circle at 10% 20%, white 20px, transparent 21px),
+                radial-gradient(circle at 90% 80%, white 30px, transparent 31px),
+                radial-gradient(circle at 50% 50%, white 15px, transparent 16px);
+        }
+
+        /* Контейнер приложения */
+        #app-container {
+            width: 90%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 40px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            position: relative;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.5s ease;
+        }
+
+        /* Прогресс бар */
+        .progress-bar-container {
+            width: 100%;
+            height: 20px;
+            background: #eee;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            display: none; /* Скрыт на старте */
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--mint), var(--blue-sky));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .exercise-indicator {
+            font-size: 1.2rem;
+            color: var(--purple-soft);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        /* Заголовки */
+        h1, h2 {
+            text-align: center;
+            color: var(--blue-deep);
+            text-shadow: 2px 2px 0px white;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+        }
+
+        /* Кнопки */
+        .btn {
+            background: var(--pink-pastel);
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            border-radius: 50px;
+            color: white;
+            font-family: 'Fredoka', sans-serif;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 192, 203, 0.6);
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            background: var(--pink-deep);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Область контента упражнения */
+        #game-area {
+            width: 100%;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        #game-area.visible {
+            opacity: 1;
+        }
+
+        /* --- Стили для Котика (Видео) --- */
+        #cat-helper {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 8px solid white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            background: white;
+            z-index: 100;
+            transition: transform 0.3s;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* --- Упражнение 1: Drag & Drop (Спряжение) --- */
+        .match-container {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            gap: 20px;
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 45%;
+        }
+
+        .drop-zone, .draggable-item {
+            background: white;
+            padding: 15px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 1.4rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            border: 2px dashed var(--blue-sky);
+            transition: all 0.3s;
+        }
+
+        .draggable-item {
+            cursor: grab;
+            background: var(--cream);
+            border: 2px solid var(--pink-pastel);
+        }
+
+        .draggable-item.dragging {
+            opacity: 0.5;
+        }
+
+        .drop-zone.correct {
+            background: var(--mint);
+            border: 2px solid var(--mint-dark);
+            color: white;
+        }
+
+        /* --- Упражнение 2: Пузырьки --- */
+        .sentence-display {
+            font-size: 2rem;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .bubbles-container {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        .bubble {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, white, var(--blue-sky));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: inset -5px -5px 10px rgba(0,0,0,0.1), 0 10px 20px rgba(181, 226, 250, 0.5);
+            animation: float 3s ease-in-out infinite;
+            transition: transform 0.2s;
+        }
+
+        .bubble:nth-child(2) { animation-delay: 0.5s; }
+        .bubble:nth-child(3) { animation-delay: 1s; }
+
+        .bubble:hover { transform: scale(1.1); }
+        
+        .bubble.popped {
+            animation: pop 0.3s forwards;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        /* --- Упражнение 3: Поезд --- */
+        .train-tracks {
+            width: 100%;
+            min-height: 80px;
+            background: repeating-linear-gradient(90deg, transparent, transparent 40px, #ccc 41px, #ccc 45px);
+            border-bottom: 5px solid #888;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 10px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+        }
+
+        .wagon {
+            background: var(--purple-soft);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 15px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #a88bc2;
+            transition: transform 0.2s;
+        }
+
+        .wagon:active { transform: translateY(4px); box-shadow: none; }
+        
+        .word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        /* --- Упражнение 4 & 7: Выбор варианта --- */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            width: 100%;
+        }
+
+        .option-card {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 1.3rem;
+            cursor: pointer;
+            border: 3px solid transparent;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+
+        .option-card:hover {
+            border-color: var(--blue-sky);
+            transform: translateY(-5px);
+        }
+
+        /* --- Упражнение 5: Ассоциации --- */
+        .assoc-container {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .assoc-col {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .assoc-item {
+            background: white;
+            padding: 15px 30px;
+            border-radius: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            border: 3px solid transparent;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+
+        .assoc-item.selected {
+            border-color: var(--pink-pastel);
+            background: var(--cream);
+        }
+
+        .assoc-item.matched {
+            background: var(--mint);
+            color: white;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        /* --- Финал --- */
+        .final-screen {
+            text-align: center;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(720deg); }
+        }
+
+        /* Адаптивность */
+        @media (max-width: 600px) {
+            #cat-helper {
+                width: 100px;
+                height: 100px;
+                top: 10px;
+                right: 10px;
+            }
+            h2 { font-size: 1.4rem; }
+            .match-container { flex-direction: column; align-items: center; }
+            .column { width: 100%; }
+            .bubbles-container { gap: 15px; }
+            .bubble { width: 60px; height: 60px; font-size: 1.2rem; }
+        }
+
+    </style>
+ a
+</head>
+<body>
+
+    <div class="bg-decoration"></div>
+
+    <!-- Помощник Котик -->
+    <div id="cat-helper">
+        <!-- Видео скрыто по умолчанию, управляется JS -->
+        <video id="cat-video" playsinline muted>
+            <source src="" type="video/mp4">
+        </video>
+    </div>
+
+    <div id="app-container">
+        <!-- Индикатор прогресса -->
+        <div class="progress-bar-container" id="progress-container">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+        <div class="exercise-indicator" id="exercise-title"></div>
+
+        <!-- Область игры -->
+        <div id="game-area">
+            <!-- Сюда динамически рендерится контент -->
+        </div>
+    </div>
+
+    <script>
+        // === КОНФИГУРАЦИЯ И ДАННЫЕ ===
+        
+        const VIDEOS = {
+            intro: 'video1.mp4',
+            success: 'video2.mp4',
+            error: 'video3.mp4'
+        };
+
+        // Данные упражнений
+        const exercisesData = [
+            {
+                id: 1,
+                title: "Exercice 1 : Relie le pronom à la forme",
+                type: "match",
+                pairs: [
+                    { pronoun: "Je", verb: "ai" },
+                    { pronoun: "Tu", verb: "as" },
+                    { pronoun: "Il / Elle", verb: "a" },
+                    { pronoun: "Nous", verb: "avons" },
+                    { pronoun: "Vous", verb: "avez" },
+                    { pronoun: "Ils / Elles", verb: "ont" }
+                ]
+            },
+            {
+                id: 2,
+                title: "Exercice 2 : Éclate la bonne bulle",
+                type: "bubble",
+                questions: [
+                    { text: "Tu ___ un beau chat.", options: ["a", "as", "ont"], correct: "as" },
+                    { text: "Nous ___ faim.", options: ["avons", "avez", "ont"], correct: "avons" },
+                    { text: "Elles ___ de la chance.", options: ["avez", "ont", "as"], correct: "ont" },
+                    { text: "J'___ un stylo.", options: ["ai", "a", "as"], correct: "ai" }
+                ]
+            },
+            {
+                id: 3,
+                title: "Exercice 3 : Construis le train du passé",
+                type: "train",
+                sentences: [
+                    { words: ["Hier", "j'", "ai", "eu", "un cadeau"], correctOrder: ["Hier", "j'", "ai", "eu", "un cadeau"] },
+                    { words: ["Tu", "as", "eu", "peur", "hier"], correctOrder: ["Tu", "as", "eu", "peur", "hier"] },
+                    { words: ["Nous", "avons", "eu", "faim"], correctOrder: ["Nous", "avons", "eu", "faim"] }
+                ]
+            },
+            {
+                id: 4,
+                title: "Exercice 4 : Le tireur d'élite",
+                type: "choice",
+                questions: [
+                    { text: "Nous ___ de la chance.", options: ["avons eu", "avons avoir", "avons eus"], correct: "avons eu" },
+                    { text: "Tu ___ ton livre ?", options: ["as eu", "a eu", "as avoir"], correct: "as eu" },
+                    { text: "Ils ___ froid.", options: ["ont eu", "avez eu", "ont avoir"], correct: "ont eu" }
+                ]
+            },
+            {
+                id: 5,
+                title: "Exercice 5 : Associe l'image à la phrase",
+                type: "associate",
+                pairs: [
+                    { emoji: "😴", text: "J'ai sommeil" },
+                    { emoji: "🍽️", text: "J'ai faim" },
+                    { emoji: "💧", text: "J'ai soif" },
+                    { emoji: "😨", text: "J'ai peur" }
+                ]
+            },
+            {
+                id: 6,
+                title: "Exercice 6 : Que ressent le personnage ?",
+                type: "situation",
+                questions: [
+                    { text: "Il est tard. Paul est dans son lit et bâille. Il a...", options: ["faim", "peur", "sommeil"], correct: "sommeil" },
+                    { text: "Marie regarde un film d'horreur. Elle tremble. Elle a...", options: ["soif", "peur", "faim"], correct: "peur" },
+                    { text: "Après le sport, Tom boit de l'eau. Il a...", options: ["sommeil", "soif", "peur"], correct: "soif" },
+                    { text: "C'est l'heure du déjeuner ! J'ai...", options: ["faim", "peur", "soif"], correct: "faim" }
+                ]
+            },
+            {
+                id: 7,
+                title: "Exercice 7 : La magie de la négation",
+                type: "negation",
+                questions: [
+                    { text: "J'ai une pomme.", options: ["Je n'ai pas un chien.", "Je n'ai pas de chien.", "Je ne ai pas de chien."], correct: "Je n'ai pas de chien." }, // Пример из ТЗ адаптирован под логику отрицания
+                    { text: "Tu as un chat.", options: ["Tu n'as pas de chat.", "Tu ne as pas un chat.", "Tu n'as pas un chat."], correct: "Tu n'as pas de chat." },
+                    { text: "Nous avons des amis.", options: ["Nous n'avons pas des amis.", "Nous ne avons pas d'amis.", "Nous n'avons pas d'amis."], correct: "Nous n'avons pas d'amis." }
+                ]
+            }
+        ];
+
+        // === СОСТОЯНИЕ ПРИЛОЖЕНИЯ ===
+        let currentExerciseIndex = 0;
+        let currentSubIndex = 0; // Для упражнений с несколькими вопросами
+        let score = 0;
+        let isProcessing = false; // Блокировка кликов во время анимации
+
+        // DOM Элементы
+        const gameArea = document.getElementById('game-area');
+        const progressFill = document.getElementById('progress-fill');
+        const progressContainer = document.getElementById('progress-container');
+        const exerciseTitle = document.getElementById('exercise-title');
+        const catVideo = document.getElementById('cat-video');
+
+        // === ФУНКЦИИ УПРАВЛЕНИЯ КОТИКОМ ===
+
+        function playCatVideo(videoType) {
+            const src = VIDEOS[videoType];
+            if (!src) return;
+
+            // Сброс и установка нового источника
+            catVideo.src = src;
+            catVideo.load();
+            
+            // Пытаемся воспроизвести
+            const playPromise = catVideo.play();
+            
+            if (playPromise !== undefined) {
+                playPromise.catch(error => {
+                    console.log("Autoplay prevented:", error);
+                    // Если автоплей заблокирован, показываем постер или ждем клика
+                    // Но так как это реакция на действие пользователя (клик), обычно работает
+                });
+            }
+        }
+
+        // === ОБЩАЯ ЛОГИКА ИГРЫ ===
+
+        function initGame() {
+            // Старт: показываем кнопку начала
+            renderStartScreen();
+            // Приветствие котика
+            setTimeout(() => playCatVideo('intro'), 500);
+        }
+
+        function updateProgress() {
+            const totalSteps = exercisesData.length;
+            // Учитываем под-шаги для более точного прогресса, но для простоты считаем по упражнениям
+            const percent = ((currentExerciseIndex) / totalSteps) * 100;
+            progressFill.style.width = `${percent}%`;
+            
+            if (currentExerciseIndex < exercisesData.length) {
+                exerciseTitle.textContent = exercisesData[currentExerciseIndex].title;
+            } else {
+                exerciseTitle.textContent = "Félicitations !";
+            }
+        }
+
+        function nextStep() {
+            isProcessing = false;
+            
+            // Логика перехода внутри упражнения (если есть под-вопросы)
+            const currentEx = exercisesData[currentExerciseIndex];
+            
+            let needsNextSub = false;
+            if (['bubble', 'train', 'choice', 'situation', 'negation'].includes(currentEx.type)) {
+                if (currentSubIndex < currentEx.questions.length - 1) {
+                    currentSubIndex++;
+                    needsNextSub = true;
+                }
+            }
+
+            if (needsNextSub) {
+                renderExercise(currentEx, currentSubIndex);
+            } else {
+                // Переход к следующему упражнению
+                currentExerciseIndex++;
+                currentSubIndex = 0;
+                updateProgress();
+
+                if (currentExerciseIndex >= exercisesData.length) {
+                    renderFinalScreen();
+                } else {
+                    // Небольшая задержка перед следующим упражнением
+                    setTimeout(() => {
+                        renderExercise(exercisesData[currentExerciseIndex], 0);
+                    }, 1000);
+                }
+            }
+        }
+
+        function handleCorrect() {
+            if (isProcessing) return;
+            isProcessing = true;
+            playCatVideo('success');
+            
+            // Визуальный эффект успеха (зеленая вспышка или подобное можно добавить здесь)
+            setTimeout(nextStep, 2000); // Время просмотра реакции котика
+        }
+
+        function handleError() {
+            if (isProcessing) return;
+            isProcessing = true;
+            playCatVideo('error');
+            
+            // Разблокируем через время, чтобы ребенок мог попробовать снова
+            setTimeout(() => {
+                isProcessing = false;
+            }, 2000);
+        }
+
+        // === РЕНДЕРИНГ ЭКРАНОВ ===
+
+        function renderStartScreen() {
+            progressContainer.style.display = 'none';
+            exerciseTitle.textContent = "";
+            gameArea.innerHTML = `
+                <h1>Bonjour ! Je suis Minou 🐱</h1>
+                <p style="font-size: 1.5rem; text-align: center; margin: 20px;">
+                    Prêt à apprendre le verbe <strong>AVOIR</strong> ?
+                </p>
+                <button class="btn" onclick="startGame()">Commencer</button>
+            `;
+            gameArea.classList.add('visible');
+        }
+
+        function startGame() {
+            progressContainer.style.display = 'block';
+            currentExerciseIndex = 0;
+            currentSubIndex = 0;
+            updateProgress();
+            renderExercise(exercisesData[0], 0);
+        }
+
+        function renderExercise(exercise, subIndex) {
+            gameArea.classList.remove('visible');
+            
+            setTimeout(() => {
+                gameArea.innerHTML = ''; // Очистка
+                
+                switch(exercise.type) {
+                    case 'match': renderMatchExercise(exercise); break;
+                    case 'bubble': renderBubbleExercise(exercise, subIndex); break;
+                    case 'train': renderTrainExercise(exercise, subIndex); break;
+                    case 'choice': renderChoiceExercise(exercise, subIndex); break;
+                    case 'associate': renderAssociateExercise(exercise); break;
+                    case 'situation': renderSituationExercise(exercise, subIndex); break;
+                    case 'negation': renderNegationExercise(exercise, subIndex); break;
+                }
+                
+                gameArea.classList.add('visible');
+            }, 500);
+        }
+
+        // --- УПРАЖНЕНИЕ 1: MATCHING ---
+        function renderMatchExercise(ex) {
+            const container = document.createElement('div');
+            container.className = 'match-container';
+            
+            const leftCol = document.createElement('div');
+            leftCol.className = 'column';
+            
+            const rightCol = document.createElement('div');
+            rightCol.className = 'column';
+
+            // Создаем зоны для местоимений (цели)
+            ex.pairs.forEach(pair => {
+                const zone = document.createElement('div');
+                zone.className = 'drop-zone';
+                zone.dataset.target = pair.verb;
+                zone.textContent = pair.pronoun + " ...";
+                
+                // События Drop
+                zone.addEventListener('dragover', e => e.preventDefault());
+                zone.addEventListener('drop', handleDrop);
+                leftCol.appendChild(zone);
+            });
+
+            // Создаем перетаскиваемые глаголы (источники) - перемешиваем
+            const shuffledVerbs = [...ex.pairs.map(p => p.verb)].sort(() => Math.random() - 0.5);
+            shuffledVerbs.forEach(verb => {
+                const item = document.createElement('div');
+                item.className = 'draggable-item';
+                item.draggable = true;
+                item.textContent = verb;
+                item.id = `drag-${verb}`;
+                
+                item.addEventListener('dragstart', e => {
+                    e.dataTransfer.setData('text/plain', verb);
+                    item.classList.add('dragging');
+                });
+                item.addEventListener('dragend', () => item.classList.remove('dragging'));
+                
+                rightCol.appendChild(item);
+            });
+
+            container.appendChild(leftCol);
+            container.appendChild(rightCol);
+            gameArea.appendChild(container);
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            if (isProcessing) return;
+
+            const verb = e.dataTransfer.getData('text/plain');
+            const targetVerb = e.target.dataset.target;
+
+            if (verb === targetVerb) {
+                // Правильно
+                e.target.textContent = e.target.textContent.replace('...', verb);
+                e.target.classList.add('correct');
+                
+                // Удаляем исходный элемент
+                const draggedEl = document.getElementById(`drag-${verb}`);
+                if(draggedEl) draggedEl.style.visibility = 'hidden';
+
+                // Проверяем, все ли собрано
+                const remaining = document.querySelectorAll('.drop-zone:not(.correct)');
+                if (remaining.length === 0) {
+                    handleCorrect();
+                }
+            } else {
+                handleError();
+            }
+        }
+
+        // --- УПРАЖНЕНИЕ 2: BUBBLES ---
+        function renderBubbleExercise(ex, idx) {
+            const q = ex.questions[idx];
+            
+            const sentence = document.createElement('div');
+            sentence.className = 'sentence-display';
+            sentence.textContent = q.text;
+            gameArea.appendChild(sentence);
+
+            const bubblesDiv = document.createElement('div');
+            bubblesDiv.className = 'bubbles-container';
+
+            q.options.forEach(opt => {
+                const b = document.createElement('div');
+                b.className = 'bubble';
+                b.textContent = opt;
+                b.onclick = () => {
+                    if (opt === q.correct) {
+                        b.classList.add('popped');
+                        handleCorrect();
+                    } else {
+                        handleError();
+                    }
+                };
+                bubblesDiv.appendChild(b);
+            });
+
+            gameArea.appendChild(bubblesDiv);
+        }
+
+        // --- УПРАЖНЕНИЕ 3: TRAIN ---
+        function renderTrainExercise(ex, idx) {
+            const q = ex.sentences[idx];
+            let currentOrder = [];
+
+            const tracks = document.createElement('div');
+            tracks.className = 'train-tracks';
+            tracks.id = 'tracks';
+            
+            const bank = document.createElement('div');
+            bank.className = 'word-bank';
+            bank.id = 'bank';
+
+            // Перемешиваем слова
+            const shuffled = [...q.words].sort(() => Math.random() - 0.5);
+
+            function renderWagons() {
+                tracks.innerHTML = '';
+                bank.innerHTML = '';
+
+                // Рендер на путях
+                currentOrder.forEach((word, i) => {
+                    const w = document.createElement('div');
+                    w.className = 'wagon';
+                    w.textContent = word;
+                    w.onclick = () => {
+                        currentOrder.splice(i, 1);
+                        renderWagons();
+                    };
+                    tracks.appendChild(w);
+                });
+
+                // Рендер в банке (только те, что не на путях)
+                // Простая логика: если слово есть в currentOrder N раз, то в банке его должно быть (Total - N) раз
+                // Для простоты уникальных слов:
+                const usedWords = [...currentOrder];
+                shuffled.forEach(word => {
+                    const indexInUsed = usedWords.indexOf(word);
+                    if (indexInUsed > -1) {
+                        usedWords.splice(indexInUsed, 1); // Убираем использованный экземпляр
+                    } else {
+                        const w = document.createElement('div');
+                        w.className = 'wagon';
+                        w.textContent = word;
+                        w.onclick = () => {
+                            currentOrder.push(word);
+                            renderWagons();
+                            checkTrain();
+                        };
+                        bank.appendChild(w);
+                    }
+                });
+            }
+
+            function checkTrain() {
+                if (currentOrder.length === q.correctOrder.length) {
+                    const isCorrect = currentOrder.every((val, index) => val === q.correctOrder[index]);
+                    if (isCorrect) {
+                        handleCorrect();
+                    } else {
+                        // Можно добавить визуальную подсказку ошибки, но пока просто тряска или звук
+                        tracks.style.animation = "shake 0.5s";
+                        setTimeout(() => tracks.style.animation = "", 500);
+                    }
+                }
+            }
+
+            // Кнопка проверки (опционально, но в ТЗ сказано "когда порядок верный и нажата Valider")
+            // Сделаем автопроверку при заполнении всех слотов для динамики, или добавим кнопку.
+            // Добавим кнопку для соответствия ТЗ.
+            
+            renderWagons();
+            
+            const btnValider = document.createElement('button');
+            btnValider.className = 'btn';
+            btnValider.textContent = 'Valider';
+            btnValider.style.marginTop = '30px';
+            btnValider.onclick = () => {
+                if (currentOrder.length === q.correctOrder.length) {
+                     const isCorrect = currentOrder.every((val, index) => val === q.correctOrder[index]);
+                     if (isCorrect) handleCorrect();
+                     else handleError();
+                } else {
+                    handleError(); // Или подсказка "Complète le train !"
+                }
+            };
+
+            gameArea.appendChild(tracks);
+            gameArea.appendChild(bank);
+            gameArea.appendChild(btnValider);
+        }
+
+        // --- УПРАЖНЕНИЕ 4: CHOICE ---
+        function renderChoiceExercise(ex, idx) {
+            const q = ex.questions[idx];
+            
+            const sentence = document.createElement('div');
+            sentence.className = 'sentence-display';
+            sentence.textContent = q.text;
+            gameArea.appendChild(sentence);
+
+            const optsDiv = document.createElement('div');
+            optsDiv.className = 'options-grid';
+
+            q.options.forEach(opt => {
+                const card = document.createElement('div');
+                card.className = 'option-card';
+                card.textContent = opt;
+                card.onclick = () => {
+                    if (opt === q.correct) handleCorrect();
+                    else handleError();
+                };
+                optsDiv.appendChild(card);
+            });
+            gameArea.appendChild(optsDiv);
+        }
+
+        // --- УПРАЖНЕНИЕ 5: ASSOCIATE ---
+        function renderAssociateExercise(ex) {
+            // Механика: клик на эмодзи -> клик на фразу. Если совпали - фиксируем.
+            let selectedEmoji = null;
+            let matchesFound = 0;
+
+            const container = document.createElement('div');
+            container.className = 'assoc-container';
+
+            const colLeft = document.createElement('div');
+            colLeft.className = 'assoc-col';
+            
+            const colRight = document.createElement('div');
+            colRight.className = 'assoc-col';
+
+            // Перемешиваем правую колонку
+            const shuffledPairs = [...ex.pairs].sort(() => Math.random() - 0.5);
+
+            ex.pairs.forEach(pair => {
+                const el = document.createElement('div');
+                el.className = 'assoc-item';
+                el.textContent = pair.emoji;
+                el.dataset.val = pair.text;
+                el.onclick = () => {
+                    if(el.classList.contains('matched')) return;
+                    
+                    // Снимаем выделение с других
+                    document.querySelectorAll('.assoc-item').forEach(i => i.classList.remove('selected'));
+                    el.classList.add('selected');
+                    selectedEmoji = el;
+                };
+                colLeft.appendChild(el);
+            });
+
+            shuffledPairs.forEach(pair => {
+                const el = document.createElement('div');
+                el.className = 'assoc-item';
+                el.textContent = pair.text;
+                el.dataset.val = pair.text;
+                el.onclick = () => {
+                    if(el.classList.contains('matched')) return;
+
+                    if (selectedEmoji) {
+                        if (selectedEmoji.dataset.val === el.dataset.val) {
+                            // Match!
+                            selectedEmoji.classList.add('matched');
+                            el.classList.add('matched');
+                            selectedEmoji.classList.remove('selected');
+                            selectedEmoji = null;
+                            matchesFound++;
+                            playCatVideo('success'); // Маленький успех за каждую пару
+                            
+                            if (matchesFound === ex.pairs.length) {
+                                setTimeout(handleCorrect, 1000);
+                            }
+                        } else {
+                            // Mismatch
+                            handleError();
+                            selectedEmoji.classList.remove('selected');
+                            selectedEmoji = null;
+                        }
+                    }
+                };
+                colRight.appendChild(el);
+            });
+
+            container.appendChild(colLeft);
+            container.appendChild(colRight);
+            gameArea.appendChild(container);
+        }
+
+        // --- УПРАЖНЕНИЕ 6: SITUATION ---
+        function renderSituationExercise(ex, idx) {
+            renderChoiceExercise(ex, idx); // Используем ту же структуру, что и Choice, но данные другие
+            // Можно добавить стилизацию текста ситуации, если нужно
+            const textDiv = gameArea.querySelector('.sentence-display');
+            if(textDiv) textDiv.style.fontSize = "1.5rem";
+        }
+
+        // --- УПРАЖНЕНИЕ 7: NEGATION ---
+        function renderNegationExercise(ex, idx) {
+             renderChoiceExercise(ex, idx);
+        }
+
+        // --- ФИНАЛ ---
+        function renderFinalScreen() {
+            gameArea.innerHTML = `
+                <div class="final-screen">
+                    <h1>Félicitations ! 🎉</h1>
+                    <h2>Tu es un champion du verbe AVOIR !</h2>
+                    <div style="font-size: 4rem; margin: 20px;">🏆🐱✨</div>
+                    <button class="btn" onclick="location.reload()">Recommencer</button>
+                </div>
+            `;
+            createConfetti();
+        }
+
+        function createConfetti() {
+            const colors = ['#FFD1DC', '#B5E2FA', '#B2F2BB', '#D4B5E6', '#FFF'];
+            for (let i = 0; i < 50; i++) {
+                const conf = document.createElement('div');
+                conf.className = 'confetti';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                conf.style.opacity = Math.random();
+                document.body.appendChild(conf);
+            }
+        }
+
+        // Запуск при загрузке
+        window.onload = initGame;
+
+    </script>
+</body>
+</html>
