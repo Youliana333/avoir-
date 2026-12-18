@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aventure avec Minou : Le Verbe AVOIR</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-pastel: #FFD1DC;
+            --blue-sky: #B5E2FA;
+            --mint: #B2F2BB;
+            --cream: #FFF8F0;
+            --purple-soft: #D4B5E6;
+            --gold: #FFD700;
+            --text-color: #4A4A4A;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, var(--cream) 0%, var(--blue-sky) 50%, var(--pink-pastel) 100%);
+            height: 100vh; 
+            color: var(--text-color);
+            overflow: hidden; /* Чтобы не было скролла из-за крупного кота */
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        /* --- ГЛАВНЫЙ КОНТЕЙНЕР --- */
+        #app-container {
+            width: 100%; max-width: 900px; height: 95vh;
+            position: relative;
+            border-radius: 40px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            background: rgba(255, 255, 255, 0.4); /* Полупрозрачный фон */
+            backdrop-filter: blur(5px);
+            overflow: hidden;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        /* --- КОТИК (ФОНОВЫЙ, НО КРУПНЫЙ) --- */
+        #cat-wrapper {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%; max-width: 600px; /* Крупный размер */
+            height: auto;
+            z-index: 1; /* Позади интерфейса */
+            transition: filter 0.5s ease;
+            pointer-events: none; /* Чтобы клики проходили сквозь кота */
+        }
+
+        video {
+            width: 100%; height: auto;
+            border-radius: 30px;
+            /* Тень для объема, если видео без фона, можно убрать */
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.1)); 
+        }
+
+        /* Скины (CSS фильтры на видео) */
+        .skin-green { filter: hue-rotate(90deg) saturate(1.5) brightness(1.1); }
+        .skin-yellow { filter: sepia(0.8) hue-rotate(10deg) saturate(2); }
+        .skin-orange { filter: sepia(0.6) hue-rotate(-20deg) saturate(1.8); }
+
+        /* --- ИНТЕРФЕЙС (ПОВЕРХ КОТА) --- */
+        .ui-layer {
+            position: relative; z-index: 10;
+            width: 100%; height: 100%;
+            display: flex; flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* Верхняя панель */
+        .top-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255,255,255,0.8); padding: 10px 20px;
+            border-radius: 30px; width: 100%; max-width: 600px; margin: 0 auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .coin-display { color: #d4a017; font-weight: bold; font-size: 1.2rem; display: flex; align-items: center; gap: 5px; }
+
+        /* Экраны */
+        .screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            animation: fadeIn 0.5s;
+        }
+        .screen.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+        /* Центральная зона заданий (с белым фоном для читаемости) */
+        #game-area {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px; border-radius: 30px;
+            width: 90%; max-width: 600px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-top: 20px;
+            max-height: 60vh; overflow-y: auto;
+        }
+
+        h1, h2 { color: var(--purple-soft); margin: 0 0 20px 0; text-shadow: 1px 1px 0 #fff; }
+        
+        input[type="text"] {
+            padding: 15px; border-radius: 20px; border: 2px solid var(--blue-sky);
+            font-size: 1.2rem; outline: none; width: 80%; margin-bottom: 20px;
+            font-family: 'Fredoka', sans-serif; text-align: center; background: white;
+        }
+
+        .btn {
+            background: var(--pink-pastel); border: none; padding: 12px 30px;
+            font-size: 1.2rem; border-radius: 50px; color: white; cursor: pointer;
+            margin: 10px; transition: transform 0.2s; font-family: 'Fredoka', sans-serif;
+            box-shadow: 0 4px 10px rgba(255, 192, 203, 0.5);
+        }
+        .btn:hover { transform: scale(1.05); background: var(--purple-soft); }
+        .btn-secondary { background: #aaa; font-size: 1rem; padding: 8px 20px; }
+        .btn-shop { background: var(--gold); color: #5d4037; }
+
+        /* Элементы заданий */
+        .bubble {
+            width: 70px; height: 70px; border-radius: 50%; 
+            background: radial-gradient(circle at 30% 30%, #fff, var(--blue-sky));
+            display: inline-flex; align-items: center; justify-content: center; margin: 10px;
+            font-size: 1.5rem; color: white; cursor: pointer; animation: float 3s infinite ease-in-out;
+            box-shadow: 0 5px 15px rgba(181, 226, 250, 0.6);
+        }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        .option-card {
+            background: white; padding: 15px; margin: 10px; border-radius: 15px; cursor: pointer;
+            border: 2px solid transparent; transition: 0.3s; width: 90%;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .option-card:hover { border-color: var(--blue-sky); transform: scale(1.02); }
+
+        .train-car { background: var(--purple-soft); color: white; padding: 10px 15px; margin: 5px; border-radius: 10px; cursor: pointer; display: inline-block; }
+
+        /* Магазин */
+        .shop-grid { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .shop-item {
+            background: white; padding: 15px; border-radius: 20px; width: 120px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); cursor: pointer; border: 3px solid transparent;
+            text-align: center;
+        }
+        .shop-item.owned { border-color: var(--mint); }
+        .shop-item.locked { opacity: 0.6; filter: grayscale(1); }
+        
+        /* Мини-превью скинов в магазине */
+        .mini-cat { width: 60px; height: 60px; border-radius: 50%; background: #eee; margin: 0 auto 10px; overflow: hidden; position: relative; }
+        .mini-cat::after { content: '🐱'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 30px; }
+        .mini-cat.green::after { filter: hue-rotate(90deg) saturate(1.5); }
+        .mini-cat.yellow::after { filter: sepia(0.8) hue-rotate(10deg) saturate(2); }
+        .mini-cat.orange::after { filter: sepia(0.6) hue-rotate(-20deg) saturate(1.8); }
+
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        
+        <!-- КРУПНЫЙ КОТИК (ФОН) -->
+        <div id="cat-wrapper">
+            <!-- ЗВУК ВКЛЮЧЕН (убран muted). playsinline нужен для iOS -->
+            <video id="cat-video" playsinline loop>
+                <source src="" type="video/mp4">
+            </video>
+        </div>
+
+        <!-- UI СЛОЙ -->
+        <div class="ui-layer">
+            
+            <!-- Верхняя панель (видна только в игре) -->
+            <div id="top-ui" style="display:none;">
+                <div class="top-bar">
+                    <div id="progress-text">Exercice 1/7</div>
+                    <div class="coin-display">
+                        <span>🪙</span> <span id="coin-count">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ЭКРАН 1: Ввод имени -->
+            <div id="screen-login" class="screen active">
+                <div style="background: rgba(255,255,255,0.9); padding: 40px; border-radius: 30px; text-align: center;">
+                    <h1>Bienvenue ! 🐱</h1>
+                    <p style="font-size: 1.2rem;">Comment t'appelles-tu ?</p>
+                    <input type="text" id="username" placeholder="Ton prénom..." autocomplete="off">
+                    <br>
+                    <button class="btn" onclick="startGame()">Commencer l'aventure ▶️</button>
+                </div>
+            </div>
+
+            <!-- ЭКРАН 2: Игра -->
+            <div id="screen-game" class="screen">
+                <!-- Пустой блок, чтобы отодвинуть задание вниз от головы кота, если нужно -->
+                <div style="flex-grow: 1;"></div> 
+                
+                <div id="game-area">
+                    <h2 id="exercise-title">Titre</h2>
+                    <div id="task-content"></div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-secondary" onclick="skipExercise()">Passer ➡️</button>
+                    <button class="btn btn-shop" onclick="openShop()">🛒 Boutique</button>
+                </div>
+            </div>
+
+            <!-- ЭКРАН 3: Магазин -->
+            <div id="screen-shop" class="screen">
+                <div style="background: rgba(255,255,255,0.95); padding: 30px; border-radius: 30px; text-align: center; width: 90%; max-width: 500px;">
+                    <h1>La Boutique 🛍️</h1>
+                    <p>Tes pièces : <span id="shop-coins">0</span> 🪙</p>
+                    <div class="shop-grid">
+                        <div class="shop-item owned" onclick="equipSkin('default')">
+                            <div class="mini-cat"></div>
+                            <h3>Original</h3>
+                        </div>
+                        <div class="shop-item locked" id="item-green" onclick="buyOrEquip('green', 50)">
+                            <div class="mini-cat green"></div>
+                            <h3>Vert</h3>
+                            <small>50 🪙</small>
+                        </div>
+                        <div class="shop-item locked" id="item-yellow" onclick="buyOrEquip('yellow', 100)">
+                            <div class="mini-cat yellow"></div>
+                            <h3>Jaune</h3>
+                            <small>100 🪙</small>
+                        </div>
+                        <div class="shop-item locked" id="item-orange" onclick="buyOrEquip('orange', 150)">
+                            <div class="mini-cat orange"></div>
+                            <h3>Roux</h3>
+                            <small>150 🪙</small>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="closeShop()">Retour au jeu</button>
+                </div>
+            </div>
+
+            <!-- ЭКРАН 4: Финиш -->
+            <div id="screen-end" class="screen">
+                <div style="background: rgba(255,255,255,0.95); padding: 40px; border-radius: 30px; text-align: center;">
+                    <h1>Félicitations <span id="end-name"></span> ! 🎉</h1>
+                    <p>Tu as terminé tous les exercices.</p>
+                    <p>Score : <span id="final-score"></span> / 7</p>
+                    <p>Pièces : <span id="final-coins"></span> 🪙</p>
+                    <br>
+                    <button class="btn" onclick="sendReport()">📧 Envoyer à Natacha</button>
+                    <br><br>
+                    <button class="btn btn-secondary" onclick="location.reload()">Recommencer</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+<script>
+    // === НАСТРОЙКИ ===
+    const EMAIL_TEACHER = "nata.ilina.0100@list.ru";
+    
+    let state = {
+        name: "",
+        coins: 0,
+        currentExIndex: 0,
+        score: 0,
+        inventory: ['default'],
+        currentSkin: 'default'
+    };
+
+    // База упражнений
+    const exercises = [
+        { type: 'match', title: "Relie le pronom", data: [{q:"Je",a:"ai"},{q:"Tu",a:"as"},{q:"Il",a:"a"},{q:"Nous",a:"avons"}] },
+        { type: 'bubble', title: "Choisis la bulle", questions: [{t:"Tu ___ un chat.", opts:["a","as","ont"], c:"as"}] },
+        { type: 'train', title: "Construis la phrase", words: ["Hier", "j'", "ai", "eu", "faim"], correct: "Hier j' ai eu faim" },
+        { type: 'choice', title: "Le tireur d'élite", questions: [{t:"Nous ___ de la chance.", opts:["avons eu","avons avoir"], c:"avons eu"}] },
+        { type: 'assoc', title: "Associe l'émotion", pairs: [{e:"😴",t:"Sommeil"},{e:"🍽️",t:"Faim"},{e:"💧",t:"Soif"}] },
+        { type: 'situation', title: "Que ressent-il ?", questions: [{t:"Paul bâille. Il a...", opts:["faim","sommeil"], c:"sommeil"}] },
+        { type: 'negation', title: "La négation", questions: [{t:"J'ai une pomme -> Je n'ai pas...", opts:["un pomme","de pomme"], c:"de pomme"}] }
+    ];
+
+    // === УПРАВЛЕНИЕ ВИДЕО И ЗВУКОМ ===
+    function playVideo(filename) {
+        const v = document.getElementById('cat-video');
+        // Важно: меняем источник и запускаем
+        v.src = filename;
+        v.load();
+        
+        // Пробуем воспроизвести. Если это реакция на клик - звук будет.
+        const playPromise = v.play();
+        if (playPromise !== undefined) {
+            playPromise.catch(error => {
+                console.log("Autoplay prevented. User interaction needed.");
+            });
+        }
+    }
+
+    function applySkin() {
+        const wrapper = document.getElementById('cat-wrapper');
+        wrapper.className = ''; // сброс
+        if (state.currentSkin !== 'default') {
+            wrapper.classList.add(`skin-${state.currentSkin}`);
+        }
+    }
+
+    // === ЛОГИКА ИГРЫ ===
+    function startGame() {
+        const nameInput = document.getElementById('username').value.trim();
+        if (!nameInput) return alert("Dis-moi ton prénom !");
+        
+        state.name = nameInput;
+        
+        // Переключаем экраны
+        document.getElementById('screen-login').classList.remove('active');
+        document.getElementById('screen-game').classList.add('active');
+        document.getElementById('top-ui').style.display = 'block';
+        
+        // ЗАПУСК ПРИВЕТСТВИЯ СО ЗВУКОМ (так как был клик по кнопке)
+        playVideo('bonjour.mp4');
+        
+        renderExercise();
+    }
+
+    function switchScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function updateUI() {
+        document.getElementById('coin-count').innerText = state.coins;
+        document.getElementById('shop-coins').innerText = state.coins;
+        document.getElementById('progress-text').innerText = `Exercice ${state.currentExIndex + 1}/${exercises.length}`;
+        applySkin();
+    }
+
+    function renderExercise() {
+        if (state.currentExIndex >= exercises.length) {
+            finishGame();
+            return;
+        }
+
+        const ex = exercises[state.currentExIndex];
+        document.getElementById('exercise-title').innerText = ex.title;
+        const area = document.getElementById('task-content');
+        area.innerHTML = '';
+        updateUI();
+
+        // Рендер по типам
+        if (ex.type === 'match') renderMatch(ex.data, area);
+        else if (ex.type === 'bubble') renderBubble(ex.questions[0], area);
+        else if (ex.type === 'train') renderTrain(ex.words, ex.correct, area);
+        else if (ex.type === 'choice' || ex.type === 'situation' || ex.type === 'negation') renderChoice(ex.questions[0], area);
+        else if (ex.type === 'assoc') renderAssoc(ex.pairs, area);
+    }
+
+    function handleSuccess() {
+        playVideo('super.mp4');
+        state.coins += 10;
+        state.score++;
+        updateUI();
+        setTimeout(() => {
+            state.currentExIndex++;
+            renderExercise();
+        }, 2500); // Даем время посмотреть на радостного кота
+    }
+
+    function handleError() {
+        playVideo('oups.mp4');
+    }
+
+    function skipExercise() {
+        state.currentExIndex++;
+        renderExercise();
+    }
+
+    // --- РЕНДЕРЫ ЗАДАНИЙ ---
+    
+    function renderMatch(data, container) {
+        const row = document.createElement('div'); 
+        row.style.display='flex'; row.style.flexDirection='column'; row.style.gap='10px';
+        
+        let answers = data.map(d => d.a).sort(() => Math.random() - 0.5);
+        
+        data.forEach(item => {
+            const r = document.createElement('div'); r.className = 'match-row'; r.style.display='flex'; r.style.alignItems='center'; r.style.justifyContent='center'; r.style.gap='10px';
+            r.innerHTML = `<span style="font-size:1.2rem; font-weight:bold;">${item.q}</span> <span>➜</span> <div class="dropzone" style="border:2px dashed #aaa; padding:5px 15px; border-radius:10px; min-width:60px;" data-ans="${item.a}">?</div>`;
+            row.appendChild(r);
+        });
+        
+        const ansContainer = document.createElement('div'); ansContainer.style.marginTop='20px';
+        answers.forEach(a => {
+            const btn = document.createElement('button'); btn.className='btn'; btn.style.fontSize='1rem'; btn.style.padding='8px 15px'; btn.innerText=a;
+            btn.onclick = () => checkMatch(btn, a);
+            ansContainer.appendChild(btn);
+        });
+
+        container.appendChild(row);
+        container.appendChild(ansContainer);
+    }
+
+    function checkMatch(btn, val) {
+        const zones = document.querySelectorAll('.dropzone');
+        let matched = false;
+        zones.forEach(z => {
+            if (z.dataset.ans === val && z.innerText === "?" && !matched) {
+                z.innerText = val; z.style.borderStyle='solid'; z.style.background='var(--mint)'; z.style.color='white';
+                btn.style.visibility = 'hidden';
+                matched = true;
+            }
+        });
+        if (!matched) handleError();
+        else {
+            const remaining = Array.from(zones).filter(z => z.innerText === "?");
+            if (remaining.length === 0) handleSuccess();
+        }
+    }
+
+    function renderBubble(q, container) {
+        container.innerHTML = `<h3 style="font-size:1.5rem; margin-bottom:20px;">${q.t}</h3>`;
+        const bCont = document.createElement('div'); 
+        q.opts.forEach(o => {
+            const b = document.createElement('div'); b.className='bubble'; b.innerText=o;
+            b.onclick = () => { if(o===q.c) handleSuccess(); else handleError(); };
+            bCont.appendChild(b);
+        });
+        container.appendChild(bCont);
+    }
+
+    function renderTrain(words, correctStr, container) {
+        let currentWords = [];
+        const track = document.createElement('div'); 
+        track.style.minHeight='60px'; track.style.borderBottom='3px solid #ccc'; 
+        track.style.marginBottom='20px'; track.style.padding='10px';
+        track.style.fontSize='1.2rem'; track.style.fontWeight='bold';
+        
+        const pool = document.createElement('div');
+        let shuffled = [...words].sort(()=>Math.random()-0.5);
+        
+        shuffled.forEach(w => {
+            const b = document.createElement('button'); b.className='train-car'; b.innerText=w;
+            b.onclick = () => {
+                currentWords.push(w);
+                b.disabled = true; b.style.opacity=0.3; b.style.cursor='default';
+                track.innerText = currentWords.join(' ');
+                if (currentWords.join(' ') === correctStr) handleSuccess();
+            };
+            pool.appendChild(b);
+        });
+        
+        container.appendChild(track);
+        container.appendChild(pool);
+    }
+
+    function renderChoice(q, container) {
+        container.innerHTML = `<h3 style="font-size:1.5rem; margin-bottom:20px;">${q.t}</h3>`;
+        q.opts.forEach(o => {
+            const c = document.createElement('div'); c.className='option-card'; c.innerText=o;
+            c.onclick = () => { if(o===q.c) handleSuccess(); else handleError(); };
+            container.appendChild(c);
+        });
+    }
+
+    function renderAssoc(pairs, container) {
+        let selectedEmoji = null;
+        const left = document.createElement('div'); left.style.marginBottom='20px';
+        const right = document.createElement('div');
+        
+        pairs.forEach(p => {
+            const eDiv = document.createElement('div'); eDiv.className='bubble'; eDiv.innerText=p.e; eDiv.style.animation='none'; eDiv.style.width='60px'; eDiv.style.height='60px';
+            eDiv.onclick = () => { selectedEmoji = p.t; };
+            left.appendChild(eDiv);
+            
+            const tDiv = document.createElement('div'); tDiv.className='option-card'; tDiv.innerText=p.t; tDiv.style.width='auto'; tDiv.style.display='inline-block';
+            tDiv.onclick = () => {
+                if (selectedEmoji === p.t) {
+                    tDiv.style.background = 'var(--mint)'; tDiv.style.color='white';
+                    selectedEmoji = null;
+                    if (document.querySelectorAll('.option-card[style*="mint"]').length === pairs.length) handleSuccess();
+                } else handleError();
+            };
+            right.appendChild(tDiv);
+        });
+        
+        container.appendChild(left);
+        container.appendChild(right);
+    }
+
+    // === МАГАЗИН ===
+    function openShop() { switchScreen('screen-shop'); updateUI(); }
+    function closeShop() { switchScreen('screen-game'); }
+    
+    function buyOrEquip(color, price) {
+        if (state.inventory.includes(color)) {
+            state.currentSkin = color;
+            updateUI();
+        } else {
+            if (state.coins >= price) {
+                state.coins -= price;
+                state.inventory.push(color);
+                state.currentSkin = color;
+                const item = document.getElementById(`item-${color}`);
+                item.classList.remove('locked');
+                item.classList.add('owned');
+                item.querySelector('small').innerText = "Possédé";
+                updateUI();
+            } else {
+                alert("Pas assez de pièces ! 🪙");
+            }
+        }
+    }
+    
+    function equipSkin(color) {
+        state.currentSkin = color;
+        updateUI();
+    }
+
+    // === ФИНАЛ И ОТЧЕТ ===
+    function finishGame() {
+        switchScreen('screen-end');
+        document.getElementById('top-ui').style.display = 'none';
+        document.getElementById('end-name').innerText = state.name;
+        document.getElementById('final-score').innerText = state.score;
+        document.getElementById('final-coins').innerText = state.coins;
+        playVideo('super.mp4');
+    }
+
+    function sendReport() {
+        const subject = encodeURIComponent(`Résultat AVOIR - ${state.name}`);
+        const body = encodeURIComponent(
+            `Bonjour Natacha,\n\n` +
+            `${state.name} a terminé les exercices.\n` +
+            `Score : ${state.score}/7\n` +
+            `Pièces gagnées : ${state.coins}\n` +
+            `Skin utilisé : ${state.currentSkin}\n\n` +
+            `Merci !`
+        );
+        window.location.href = `mailto:${EMAIL_TEACHER}?subject=${subject}&body=${body}`;
+    }
+
+</script>
+</body>
+</html>
